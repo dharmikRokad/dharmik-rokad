@@ -1,0 +1,25 @@
+## Problem
+
+Most habit trackers feel noisy and punish missed days with cluttered dashboards. Rootine was built as a calm, local-first companion focused on daily consistency.
+
+## My role
+
+Solo Designer & Developer (Final-year B.Sc. IT project) — designed the interface, local storage model, and notification reminders.
+
+## Hard problem and how I solved it
+
+Keeping streak calculations accurate across timezones and offline days without requiring an account or cloud sync.
+
+1. **Date-only local ledger:** Stored completions as calendar-date keys rather than UTC timestamps so travel never breaks a streak.
+2. **Zero-network startup:** Bootstraps directly from local storage in under 300ms.
+
+## Result
+
+- Completed as my B.Sc. IT final-year project.
+- Built to run cleanly offline with zero tracking or account friction.
+
+## Stack
+
+- Flutter & Dart
+- Local storage (Hive / SQLite)
+- Local scheduled notifications

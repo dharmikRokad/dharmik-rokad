@@ -21,11 +21,15 @@ export function ThreadRail() {
     const isReduced = prefersReducedMotion();
     setReduced(isReduced);
 
+    let cancelled = false;
     let cleanupGsap: (() => void) | undefined;
     let resizeObserver: ResizeObserver | undefined;
     let mutationObserver: MutationObserver | undefined;
 
     const setup = async () => {
+      const railEl = railRef.current;
+      if (!railEl) return;
+
       const sections = Array.from(
         document.querySelectorAll<HTMLElement>("section[data-stitch]")
       );
@@ -63,6 +67,8 @@ export function ThreadRail() {
       }
 
       const { gsap, ScrollTrigger } = await loadGsap();
+      if (cancelled || !railEl.isConnected) return;
+
       const ctx = gsap.context(() => {
         if (pathRef.current) {
           gsap.fromTo(
@@ -98,7 +104,7 @@ export function ThreadRail() {
             },
           });
         });
-      }, railRef);
+      }, railEl);
 
       cleanupGsap = () => ctx.revert();
 
@@ -124,6 +130,7 @@ export function ThreadRail() {
     });
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(rafId);
       cleanupGsap?.();
       resizeObserver?.disconnect();

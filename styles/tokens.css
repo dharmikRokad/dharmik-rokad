@@ -15,8 +15,8 @@
   --band-flag: #f28b79;
 
   /* Typography Scale */
-  --text-display: clamp(3rem, 8vw, 7.5rem);
-  --text-h2: clamp(2rem, 4vw, 3.5rem);
+  --text-display: clamp(2.5rem, 5.2vw, 4.65rem);
+  --text-h2: clamp(2rem, 3.6vw, 3.25rem);
   --text-body: 1.0625rem;
   --text-label: 0.75rem;
 

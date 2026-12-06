@@ -21,10 +21,12 @@ export function Reveal({ children, className = "", stagger = false }: RevealProp
     const el = ref.current;
     if (!el) return;
 
+    let cancelled = false;
     let revert: (() => void) | undefined;
 
     (async () => {
       const { gsap } = await loadGsap();
+      if (cancelled || !el.isConnected) return;
       const targets = stagger ? Array.from(el.children) : el;
 
       const ctx = gsap.context(() => {
@@ -44,12 +46,13 @@ export function Reveal({ children, className = "", stagger = false }: RevealProp
             },
           }
         );
-      }, ref);
+      }, el);
 
       revert = () => ctx.revert();
     })();
 
     return () => {
+      cancelled = true;
       revert?.();
     };
   }, [stagger]);

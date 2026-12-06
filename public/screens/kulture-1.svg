@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 760" fill="none">
+  <rect width="360" height="760" fill="#F4EFE6"/>
+  <text x="24" y="64" font-family="Georgia, serif" font-size="28" fill="#1B2A4A">Kulture Shock</text>
+  <text x="24" y="88" font-family="monospace" font-size="11" fill="#3B4A6B">CREATOR FEED · 60 FPS</text>
+  <rect x="24" y="116" width="312" height="260" rx="12" fill="#1B2A4A"/>
+  <circle cx="180" cy="232" r="46" fill="#E8A317"/>
+  <polygon points="170,214 202,232 170,250" fill="#1B2A4A"/>
+  <rect x="44" y="320" width="180" height="14" rx="2" fill="#F4EFE6"/>
+  <rect x="44" y="344" width="110" height="10" rx="2" fill="#B9C1D4"/>
+  <rect x="24" y="396" width="312" height="132" rx="10" fill="#EAE3D6" stroke="#1B2A4A" stroke-width="1.5"/>
+  <rect x="40" y="418" width="200" height="14" rx="2" fill="#1B2A4A"/>
+  <rect x="40" y="446" width="260" height="10" rx="2" fill="#3B4A6B" opacity="0.6"/>
+  <rect x="40" y="468" width="220" height="10" rx="2" fill="#3B4A6B" opacity="0.6"/>
+  <rect x="24" y="548" width="312" height="132" rx="10" fill="#EAE3D6" stroke="#1B2A4A" stroke-width="1.5"/>
+  <rect x="40" y="570" width="170" height="14" rx="2" fill="#1B2A4A"/>
+  <rect x="40" y="598" width="240" height="10" rx="2" fill="#3B4A6B" opacity="0.6"/>
+</svg>

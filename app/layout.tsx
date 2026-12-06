@@ -57,12 +57,16 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
+      data-scroll-behavior="smooth"
       className={`${youngSerif.variable} ${hankenGrotesk.variable} ${jetbrainsMono.variable}`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen bg-bg text-ink antialiased">
+      <body
+        suppressHydrationWarning
+        className="min-h-screen bg-bg text-ink antialiased"
+      >
         <a href="#main-content" className="skip-link">
           Skip to content
         </a>

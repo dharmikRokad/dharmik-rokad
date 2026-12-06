@@ -1,0 +1,26 @@
+## Problem
+
+Users receiving shared booking invites frequently landed on web fallbacks or lost their invite context after installing the app.
+
+## My role
+
+Flutter Engineer — implemented universal deep linking, booking state flows, and real-time status updates.
+
+## Hard problem and how I solved it
+
+Deferred deep links across cold-start installs and authenticated redirects often dropped the target booking ID.
+
+1. **Deterministic route guard:** Persisted pending deep-link intents before the auth gate and replayed them immediately after session hydration.
+2. **Unified status stream:** Consolidated booking confirmations and push updates into a single state machine.
+
+## Result
+
+- Reliable one-tap invite-to-booking handoff.
+- Reduced support tickets around missing or expired invite links.
+
+## Stack
+
+- Flutter & Dart
+- App Links & Universal Links
+- BLoC
+- Firebase Cloud Messaging

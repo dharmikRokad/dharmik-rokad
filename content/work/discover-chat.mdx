@@ -1,0 +1,26 @@
+## Problem
+
+Discover Chat experienced duplicate message sends on flaky mobile networks and occasional background notification crashes on older Android builds.
+
+## My role
+
+Flutter Engineer — refactored the messaging outbox, retry logic, and notification handlers.
+
+## Hard problem and how I solved it
+
+Race conditions between optimistic UI messages and server acknowledgements created duplicate bubbles when users tapped send twice or switched networks.
+
+1. **Client-generated idempotency keys:** Attached deterministic UUIDs to every outgoing message so retries reconcile cleanly with server ACKs.
+2. **Isolate-safe notification entrypoints:** Hardened background FCM handlers and added Crashlytics breadcrumbs around socket reconnects.
+
+## Result
+
+- Held **99.6% crash-free sessions** in production.
+- Eliminated duplicate message sends during network handoffs.
+
+## Stack
+
+- Flutter & Dart
+- WebSockets
+- Firebase Cloud Messaging
+- Firebase Crashlytics

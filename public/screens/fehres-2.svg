@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 760" fill="none">
+  <rect width="360" height="760" fill="#1B2A4A"/>
+  <text x="24" y="72" font-family="Georgia, serif" font-size="26" fill="#F4EFE6">Fehres · Sync Log</text>
+  <text x="24" y="96" font-family="monospace" font-size="11" fill="#E8A317">DELTA BATCH #408</text>
+  <rect x="24" y="128" width="312" height="84" rx="8" fill="#23355C" stroke="#F4EFE6" stroke-opacity="0.25"/>
+  <circle cx="48" cy="170" r="8" fill="#E8A317"/>
+  <rect x="72" y="154" width="180" height="12" rx="2" fill="#F4EFE6"/>
+  <rect x="72" y="176" width="120" height="10" rx="2" fill="#B9C1D4"/>
+  <rect x="24" y="228" width="312" height="84" rx="8" fill="#23355C" stroke="#F4EFE6" stroke-opacity="0.25"/>
+  <circle cx="48" cy="270" r="8" fill="#E8A317"/>
+  <rect x="72" y="254" width="160" height="12" rx="2" fill="#F4EFE6"/>
+  <rect x="72" y="276" width="140" height="10" rx="2" fill="#B9C1D4"/>
+  <rect x="24" y="328" width="312" height="84" rx="8" fill="#23355C" stroke="#F4EFE6" stroke-opacity="0.25"/>
+  <circle cx="48" cy="370" r="8" fill="#E8A317"/>
+  <rect x="72" y="354" width="196" height="12" rx="2" fill="#F4EFE6"/>
+  <rect x="72" y="376" width="110" height="10" rx="2" fill="#B9C1D4"/>
+  <rect x="24" y="672" width="312" height="52" rx="8" fill="#E8A317"/>
+  <text x="116" y="703" font-family="monospace" font-size="12" fill="#1B2A4A">ALL ITEMS UP TO DATE</text>
+</svg>

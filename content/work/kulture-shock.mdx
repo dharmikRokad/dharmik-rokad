@@ -1,0 +1,26 @@
+## Problem
+
+Kulture Shock needed a mobile feed where listeners could scrub short audio previews while scrolling without audio stutters, overlapping playback, or memory spikes.
+
+## My role
+
+Flutter Developer — built the feed architecture, audio player controller, and pagination pipeline.
+
+## Hard problem and how I solved it
+
+Initializing a native audio decoder per visible list item caused frame drops during fast flings.
+
+1. **Single pooled audio controller:** Shared one active player instance across the feed, binding and releasing buffers strictly on viewport settle.
+2. **Prefetch windowing:** Pre-warmed the next two audio headers while cancelling off-screen requests immediately.
+
+## Result
+
+- Smooth **60fps feed scrolling** on mid-range Android hardware.
+- Instant tap-to-preview playback with clean lifecycle cleanup on backgrounding.
+
+## Stack
+
+- Flutter & Dart
+- Riverpod
+- just_audio
+- Custom paginated list controller

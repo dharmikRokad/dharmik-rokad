@@ -1,0 +1,29 @@
+## Problem
+
+Field sales teams using Fehres worked across warehouses and low-connectivity zones. Every cold launch fetched the full product catalog over the network, causing 4–6 second blank screens and dropped edits when connectivity flickered mid-order.
+
+## My role
+
+Lead Flutter Engineer — owned mobile architecture, offline sync queue design, local persistence, and release stability across Android and iOS.
+
+## Hard problem and how I solved it
+
+Re-syncing thousands of SKU records on every launch was both slow and battery-heavy, while naive local caching caused stale prices during active orders.
+
+1. **Delta sync with cursor checkpoints:** Replaced full-catalog pulls with timestamped delta batches stored in local SQLite, cutting payload size by over 80%.
+2. **Idempotent mutation queue:** Draft orders and stock adjustments write to an ordered local outbox first, then flush sequentially with exponential backoff when connectivity returns.
+3. **Frame-budgeted hydration:** Moved JSON decoding and diffing into background `Isolate` workers so the UI thread stays locked at 60fps during sync.
+
+## Result
+
+- **42% faster cold start** on mid-range Android devices.
+- **Zero lost field orders** across intermittent-network pilots.
+- Shipped to production on both stores with a single shared codebase.
+
+## Stack
+
+- Flutter & Dart
+- BLoC state management
+- SQLite / Drift local database
+- Background Isolates
+- Firebase Crashlytics
