@@ -1,0 +1,60 @@
+:root {
+  /* Color Tokens - Light (Cotton & Indigo) */
+  --bg: #f4efe6;
+  --surface: #eae3d6;
+  --ink: #1b2a4a;
+  --ink-soft: #3b4a6b;
+  --accent: #e8a317;
+  --flag: #b5402f;
+
+  /* Contact band stays indigo in light mode; subtle contrast in dark mode */
+  --band-bg: #1b2a4a;
+  --band-surface: #23355c;
+  --band-ink: #f4efe6;
+  --band-ink-soft: #b9c1d4;
+  --band-flag: #f28b79;
+
+  /* Typography Scale */
+  --text-display: clamp(3rem, 8vw, 7.5rem);
+  --text-h2: clamp(2rem, 4vw, 3.5rem);
+  --text-body: 1.0625rem;
+  --text-label: 0.75rem;
+
+  /* Layout & Spacing (8px base) */
+  --rail-width: 12px;
+  --container-max: 1280px;
+  --gutter: 24px;
+  --section-pad-y: 72px;
+  --nav-height: 72px;
+
+  /* Motion */
+  --ease-hover: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --rail-width: 64px;
+    --section-pad-y: 128px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1279px) {
+  :root {
+    --gutter: 20px;
+  }
+}
+
+[data-theme="dark"] {
+  --bg: #121a2e;
+  --surface: #1b2a4a;
+  --ink: #f4efe6;
+  --ink-soft: #b9c1d4;
+  --accent: #e8a317;
+  --flag: #d1634f;
+
+  --band-bg: #0c1222;
+  --band-surface: #15203b;
+  --band-ink: #f4efe6;
+  --band-ink-soft: #b9c1d4;
+  --band-flag: #f28b79;
+}
