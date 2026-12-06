@@ -68,3 +68,7 @@ export function usePortfolioFlow() {
   }
   return ctx;
 }
+
+export function useOptionalPortfolioFlow() {
+  return useContext(PortfolioFlowContext);
+}
