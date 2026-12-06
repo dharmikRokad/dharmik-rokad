@@ -63,15 +63,20 @@ type FieldName =
 
 export function Contact() {
   const flow = useOptionalPortfolioFlow();
+  const [userProjectType, setUserProjectType] = useState<string | null>(null);
   const [values, setValues] = useState({
     name: "",
     email: "",
-    projectType: CONTACT_SECTION.projectTypes[0] as string,
     budget: CONTACT_SECTION.budgetRanges[1] as string,
     timeline: CONTACT_SECTION.timelines[1] as string,
     message: "",
     companyWebsite: "", // Honeypot
   });
+
+  const effectiveProjectType =
+    userProjectType ??
+    flow?.selectedProjectType ??
+    (CONTACT_SECTION.projectTypes[0] as string);
 
   const [errors, setErrors] = useState<Partial<Record<FieldName, string>>>({});
   const [serverError, setServerError] = useState<string | null>(null);
@@ -81,15 +86,15 @@ export function Contact() {
   const startedRef = useRef(false);
   const stitchLineRef = useRef<SVGLineElement>(null);
 
-  // Sync project type preselection from WhereToStart
   useEffect(() => {
-    if (flow?.selectedProjectType) {
-      setValues((prev) => ({
-        ...prev,
-        projectType: flow.selectedProjectType ?? prev.projectType,
-      }));
-    }
-  }, [flow?.selectedProjectType]);
+    const win = window as unknown as {
+      onTurnstileSuccess?: (token: string) => void;
+    };
+    win.onTurnstileSuccess = (token: string) => setTurnstileToken(token);
+    return () => {
+      delete win.onTurnstileSuccess;
+    };
+  }, []);
 
   // Animate final thread stitch on success (I-13)
   useEffect(() => {
@@ -134,6 +139,7 @@ export function Contact() {
 
     const parsed = contactSchema.safeParse({
       ...values,
+      projectType: effectiveProjectType,
       turnstileToken: turnstileToken || undefined,
     });
 
@@ -157,6 +163,7 @@ export function Contact() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...values,
+          projectType: effectiveProjectType,
           turnstileToken: turnstileToken || undefined,
         }),
       });
@@ -175,7 +182,7 @@ export function Contact() {
       }
 
       setSubmitted(true);
-      trackEvent("form_submit", { projectType: values.projectType });
+      trackEvent("form_submit", { projectType: effectiveProjectType });
     } catch {
       setServerError("Network error. Please try again or email directly.");
       trackEvent("form_error", { stage: "network" });
@@ -400,14 +407,9 @@ export function Contact() {
                     <select
                       id="contact-project-type"
                       name="projectType"
-                      value={values.projectType}
+                      value={effectiveProjectType}
                       onFocus={markFormStart}
-                      onChange={(e) =>
-                        setValues((v) => ({
-                          ...v,
-                          projectType: e.target.value,
-                        }))
-                      }
+                      onChange={(e) => setUserProjectType(e.target.value)}
                       className={inputClass}
                     >
                       {CONTACT_SECTION.projectTypes.map((opt) => (
@@ -530,6 +532,13 @@ export function Contact() {
           <div className="flex flex-wrap items-center gap-6 font-label text-band-ink-soft">
             <span>{FOOTER_CONTENT.copyright}</span>
             <span>{FOOTER_CONTENT.builtWith}</span>
+            <span className="hidden md:inline-flex items-center gap-1.5">
+              Press
+              <kbd className="border border-band-ink/40 px-1.5 py-0.5 text-[10px] text-band-ink">
+                R
+              </kbd>
+              to hot reload
+            </span>
           </div>
 
           <button

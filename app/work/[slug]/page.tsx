@@ -135,9 +135,12 @@ async function CaseStudyContent({ params }: CaseStudyPageProps) {
           {/* Screens */}
           <section aria-label="App screens" className="mb-14">
             <p className="font-label text-ink-soft mb-6">Screens</p>
-            <div className="flex flex-wrap gap-8">
+            <div className="flex flex-nowrap gap-6 overflow-x-auto pb-4 snap-x snap-mandatory">
               {project.screens.map((src, idx) => (
-                <div key={src} className="w-[240px]">
+                <div
+                  key={src}
+                  className="w-[220px] sm:w-[240px] shrink-0 snap-start"
+                >
                   <PhoneFrame label={`${project.title} screen ${idx + 1}`}>
                     <Image
                       src={src}

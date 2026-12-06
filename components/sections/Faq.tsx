@@ -1,13 +1,21 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { Plus } from "lucide-react";
 import { FAQ_ITEMS, FAQ_SECTION } from "@/content/faq";
 import { Reveal } from "@/components/motion/Reveal";
 import { trackEvent } from "@/lib/analytics";
+import { prefersReducedMotion } from "@/lib/gsap";
+
+const emptySubscribe = () => () => {};
 
 export function Faq() {
   const [openId, setOpenId] = useState<string | null>(null);
+  const reduced = useSyncExternalStore(
+    emptySubscribe,
+    () => prefersReducedMotion(),
+    () => false
+  );
 
   // Support deep-linking via #faq-<id> (e.g. #faq-pricing)
   useEffect(() => {
@@ -59,6 +67,17 @@ export function Faq() {
                 <div
                   key={item.id}
                   id={`faq-${item.id}`}
+                  onMouseEnter={() => {
+                    if (!reduced) {
+                      setOpenId(item.id);
+                      trackEvent("faq_open", { id: item.id });
+                    }
+                  }}
+                  onMouseLeave={() => {
+                    if (!reduced) {
+                      setOpenId((prev) => (prev === item.id ? null : prev));
+                    }
+                  }}
                   className="border-b border-dashed border-ink/35"
                 >
                   <h3>
@@ -89,7 +108,7 @@ export function Faq() {
                     id={`faq-panel-${item.id}`}
                     role="region"
                     aria-labelledby={`faq-${item.id}`}
-                    className="grid transition-[grid-template-rows,opacity] duration-[250ms] ease-out"
+                    className="grid transition-[grid-template-rows,opacity] duration-300 ease-out"
                     style={{
                       gridTemplateRows: isOpen ? "1fr" : "0fr",
                       opacity: isOpen ? 1 : 0,

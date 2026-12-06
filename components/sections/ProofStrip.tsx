@@ -5,7 +5,6 @@ export function ProofStrip() {
   return (
     <section
       id="proof"
-      data-stitch="proof"
       aria-label="Key career numbers"
       className="border-y border-dashed border-ink/35 bg-surface/50 py-10 md:py-12"
     >

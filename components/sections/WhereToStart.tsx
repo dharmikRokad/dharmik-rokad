@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore, useState } from "react";
 import { ArrowRight, Plus } from "lucide-react";
 import { WHERE_TO_START } from "@/content/site";
 import { Reveal } from "@/components/motion/Reveal";
@@ -8,14 +8,16 @@ import { usePortfolioFlow } from "@/components/sections/PortfolioFlowContext";
 import { trackEvent } from "@/lib/analytics";
 import { prefersReducedMotion } from "@/lib/gsap";
 
+const emptySubscribe = () => () => {};
+
 export function WhereToStart() {
   const { selectProjectTypeAndJump } = usePortfolioFlow();
   const [expandedId, setExpandedId] = useState<string | null>(null);
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    setReduced(prefersReducedMotion());
-  }, []);
+  const reduced = useSyncExternalStore(
+    emptySubscribe,
+    () => prefersReducedMotion(),
+    () => false
+  );
 
   const handleToggle = (id: string) => {
     setExpandedId((prev) => {

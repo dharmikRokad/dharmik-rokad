@@ -7,7 +7,6 @@ import { PROJECTS } from "@/content/projects";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
 import { PhoneFrame } from "@/components/ui/PhoneFrame";
-import { usePortfolioFlow } from "@/components/sections/PortfolioFlowContext";
 import { trackEvent } from "@/lib/analytics";
 import { prefersReducedMotion } from "@/lib/gsap";
 
@@ -18,11 +17,9 @@ const HERO_SCREENS = PROJECTS.slice(0, 4).map((p) => ({
 }));
 
 export function Hero() {
-  const { audience, setAudience } = usePortfolioFlow();
   const [activeIndex, setActiveIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [wiping, setWiping] = useState(false);
-  const [lineFade, setLineFade] = useState(false);
   const timerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
 
   useEffect(() => {
@@ -39,19 +36,6 @@ export function Hero() {
       if (timerRef.current) clearInterval(timerRef.current);
     };
   }, [paused]);
-
-  const handleAudienceChange = (mode: "project" | "hiring") => {
-    if (mode === audience) return;
-    if (!prefersReducedMotion()) {
-      setLineFade(true);
-      setTimeout(() => {
-        setAudience(mode);
-        setLineFade(false);
-      }, 140);
-    } else {
-      setAudience(mode);
-    }
-  };
 
   const handleDotSelect = (idx: number) => {
     if (idx === activeIndex) return;
@@ -92,38 +76,8 @@ export function Hero() {
               {HERO_CONTENT.tagline}
             </h1>
 
-            {/* Audience Toggle (I-06) */}
-            <div
-              role="group"
-              aria-label="Audience mode"
-              className="mt-6 inline-flex border border-ink bg-surface p-1"
-            >
-              {HERO_CONTENT.toggles.map((toggle) => {
-                const active = audience === toggle.id;
-                return (
-                  <button
-                    key={toggle.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => handleAudienceChange(toggle.id)}
-                    className={`px-4 py-2 font-label transition-colors duration-200 cursor-pointer ${
-                      active
-                        ? "bg-accent text-[#1B2A4A]"
-                        : "bg-transparent text-ink hover:text-ink-soft"
-                    }`}
-                  >
-                    {toggle.label}
-                  </button>
-                );
-              })}
-            </div>
-
-            <p
-              className={`mt-4 max-w-xl text-base md:text-lg text-ink-soft transition-opacity duration-200 ${
-                lineFade ? "opacity-0" : "opacity-100"
-              }`}
-            >
-              {HERO_CONTENT.supportingLines[audience]}
+            <p className="mt-5 max-w-xl text-base md:text-lg text-ink-soft">
+              {HERO_CONTENT.supportingLines.project}
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-6">

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { loadGsap, prefersReducedMotion } from "@/lib/gsap";
+import { StitchNode } from "@/components/ui/StitchNode";
 
 type StitchMarker = {
   id: string;
@@ -19,7 +20,6 @@ export function ThreadRail() {
 
   useEffect(() => {
     const isReduced = prefersReducedMotion();
-    setReduced(isReduced);
 
     let cancelled = false;
     let cleanupGsap: (() => void) | undefined;
@@ -27,6 +27,7 @@ export function ThreadRail() {
     let mutationObserver: MutationObserver | undefined;
 
     const setup = async () => {
+      setReduced(isReduced);
       const railEl = railRef.current;
       if (!railEl) return;
 
@@ -167,18 +168,16 @@ export function ThreadRail() {
         />
       </svg>
 
-      {/* Stitch nodes (hidden on mobile <768px) */}
+      {/* Shirt-button stitch nodes (hidden on mobile <768px) */}
       <div className="hidden md:block">
         {markers.map((marker) => (
-          <span
+          <div
             key={marker.id}
             style={{ top: `${marker.topPercent}%` }}
-            className={`absolute left-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-ink transition-all duration-300 ${
-              marker.reached
-                ? "is-reached bg-accent scale-110"
-                : "bg-bg scale-100"
-            }`}
-          />
+            className="absolute left-1/2 -translate-x-1/2 -translate-y-1/2 flex items-center justify-center"
+          >
+            <StitchNode reached={marker.reached} />
+          </div>
         ))}
       </div>
     </div>

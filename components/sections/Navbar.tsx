@@ -39,10 +39,7 @@ export function Navbar() {
 
   // Observe sections on homepage for active marigold stitch underline
   useEffect(() => {
-    if (!isHome) {
-      setActiveSection("");
-      return;
-    }
+    if (!isHome) return;
 
     const sections = NAV_LINKS.map((l) =>
       document.getElementById(l.sectionId)

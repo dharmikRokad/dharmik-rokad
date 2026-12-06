@@ -23,12 +23,12 @@ export function SelectedWork() {
     const wide = window.innerWidth >= 1280;
     if (!fine || !wide) return;
 
-    setFloatingEnabled(true);
     let cancelled = false;
 
     void (async () => {
       const { gsap } = await loadGsap();
       if (cancelled || !previewRef.current) return;
+      setFloatingEnabled(true);
       xToRef.current = gsap.quickTo(previewRef.current, "x", {
         duration: 0.28,
         ease: "power3.out",
@@ -46,8 +46,8 @@ export function SelectedWork() {
 
   const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!floatingEnabled) return;
-    xToRef.current?.(e.clientX + 28);
-    yToRef.current?.(Math.max(88, Math.min(e.clientY - 180, window.innerHeight - 400)));
+    xToRef.current?.(e.clientX + 24);
+    yToRef.current?.(Math.max(88, Math.min(e.clientY - 140, window.innerHeight - 320)));
   };
 
   const activeProject: Project | undefined = PROJECTS.find(
@@ -131,27 +131,6 @@ export function SelectedWork() {
                     )}
                   </div>
                 </div>
-
-                {/* Mobile / Tablet inline screenshot card (<1280px) */}
-                <div className="mt-6 xl:hidden">
-                  <Link
-                    href={`/work/${project.slug}`}
-                    onClick={() =>
-                      trackEvent("work_row_open", { slug: project.slug })
-                    }
-                    className="block max-w-[220px]"
-                  >
-                    <PhoneFrame label={`${project.title} preview`}>
-                      <Image
-                        src={project.cover}
-                        alt={`${project.title} app screen`}
-                        width={360}
-                        height={760}
-                        className="h-full w-full object-cover"
-                      />
-                    </PhoneFrame>
-                  </Link>
-                </div>
               </div>
             );
           })}
@@ -159,27 +138,25 @@ export function SelectedWork() {
       </div>
 
       {/* Desktop floating pointer-lag phone preview (I-09) */}
-      {floatingEnabled && (
-        <div
-          ref={previewRef}
-          aria-hidden="true"
-          className={`pointer-events-none fixed left-0 top-0 z-[850] hidden w-[210px] transition-opacity duration-200 xl:block ${
-            activeProject ? "opacity-100" : "opacity-0"
-          }`}
-        >
-          {activeProject && (
-            <PhoneFrame>
-              <Image
-                src={activeProject.cover}
-                alt=""
-                width={360}
-                height={760}
-                className="h-full w-full object-cover"
-              />
-            </PhoneFrame>
-          )}
-        </div>
-      )}
+      <div
+        ref={previewRef}
+        aria-hidden="true"
+        className={`pointer-events-none fixed left-0 top-0 z-[850] hidden w-[155px] transition-opacity duration-200 xl:block ${
+          floatingEnabled && activeProject ? "opacity-100" : "opacity-0"
+        }`}
+      >
+        {activeProject && (
+          <PhoneFrame>
+            <Image
+              src={activeProject.cover}
+              alt=""
+              width={360}
+              height={760}
+              className="h-full w-full object-cover"
+            />
+          </PhoneFrame>
+        )}
+      </div>
     </section>
   );
 }

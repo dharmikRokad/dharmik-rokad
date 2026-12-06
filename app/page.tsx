@@ -1,7 +1,7 @@
 import { PortfolioFlowProvider } from "@/components/sections/PortfolioFlowContext";
 import { Hero } from "@/components/sections/Hero";
 import { ProofStrip } from "@/components/sections/ProofStrip";
-import { AudienceOrderedPair } from "@/components/sections/AudienceOrderedPair";
+import { SelectedWork } from "@/components/sections/SelectedWork";
 import { Process } from "@/components/sections/Process";
 import { Experience } from "@/components/sections/Experience";
 import { Toolbox } from "@/components/sections/Toolbox";
@@ -35,7 +35,7 @@ export default function HomePage() {
       <main>
         <Hero />
         <ProofStrip />
-        <AudienceOrderedPair />
+        <SelectedWork />
         <Process />
         <Experience />
         <Toolbox />

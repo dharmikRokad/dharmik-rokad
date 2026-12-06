@@ -20,14 +20,13 @@ export function CountUp({
 
   useEffect(() => {
     if (prefersReducedMotion()) {
-      setDisplay(target);
       return;
     }
 
     const el = elRef.current;
     if (!el) return;
 
-    setDisplay(0);
+    const rafId = requestAnimationFrame(() => setDisplay(0));
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -53,7 +52,10 @@ export function CountUp({
     );
 
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      cancelAnimationFrame(rafId);
+      observer.disconnect();
+    };
   }, [target, duration]);
 
   return (

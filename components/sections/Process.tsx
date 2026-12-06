@@ -14,8 +14,10 @@ export function Process() {
 
   useEffect(() => {
     if (prefersReducedMotion()) {
-      setRevealedCount(PROCESS_SECTION.steps.length);
-      return;
+      const rafId = requestAnimationFrame(() =>
+        setRevealedCount(PROCESS_SECTION.steps.length)
+      );
+      return () => cancelAnimationFrame(rafId);
     }
 
     const el = sectionRef.current;
@@ -84,7 +86,7 @@ export function Process() {
               return (
                 <div
                   key={step.id}
-                  className={`relative transition-all duration-500 ease-out ${
+                  className={`relative flex flex-col transition-all duration-500 ease-out ${
                     isRevealed
                       ? "opacity-100 translate-y-0"
                       : "opacity-0 translate-y-5"
@@ -98,7 +100,7 @@ export function Process() {
                     </span>
                   </div>
 
-                  <div className="border border-ink bg-surface p-6">
+                  <div className="flex flex-1 flex-col border border-ink bg-surface p-6">
                     <button
                       type="button"
                       aria-expanded={isOpen}
@@ -123,9 +125,11 @@ export function Process() {
                       {step.description}
                     </p>
 
-                    <p className="mt-4 border-t border-dashed border-ink/30 pt-3 font-label text-ink leading-relaxed">
-                      {step.deliverable}
-                    </p>
+                    <div className="mt-auto pt-4">
+                      <p className="border-t border-dashed border-ink/30 pt-3 font-label text-ink leading-relaxed">
+                        {step.deliverable}
+                      </p>
+                    </div>
 
                     <div
                       id={`process-detail-${step.id}`}

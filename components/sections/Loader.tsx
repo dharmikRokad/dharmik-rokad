@@ -21,9 +21,9 @@ export function Loader() {
       return;
     }
 
-    setVisible(true);
     let timer: ReturnType<typeof setTimeout> | undefined;
     let ctxRevert: (() => void) | undefined;
+    const rafId = requestAnimationFrame(() => setVisible(true));
 
     const finish = async () => {
       if (dismissedRef.current) return;
@@ -85,6 +85,7 @@ export function Loader() {
     window.addEventListener("pointerdown", handleSkip, { once: true });
 
     return () => {
+      cancelAnimationFrame(rafId);
       if (timer) clearTimeout(timer);
       ctxRevert?.();
       window.removeEventListener("keydown", handleSkip);

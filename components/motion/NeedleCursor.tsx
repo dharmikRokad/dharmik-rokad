@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { loadGsap, prefersReducedMotion } from "@/lib/gsap";
 
 const INTERACTIVE_SELECTOR =
@@ -8,7 +8,6 @@ const INTERACTIVE_SELECTOR =
 
 export function NeedleCursor() {
   const dotRef = useRef<HTMLDivElement>(null);
-  const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
     if (prefersReducedMotion()) return;
@@ -16,15 +15,17 @@ export function NeedleCursor() {
     const wide = window.innerWidth >= 1280;
     if (!fine || !wide) return;
 
-    setEnabled(true);
-    document.body.classList.add("has-needle-cursor");
+    const dot = dotRef.current;
+    if (!dot) return;
 
+    let cancelled = false;
     let cleanup: (() => void) | undefined;
+
+    document.body.classList.add("has-needle-cursor");
 
     (async () => {
       const { gsap } = await loadGsap();
-      const dot = dotRef.current;
-      if (!dot) return;
+      if (cancelled || !dot.isConnected) return;
 
       gsap.set(dot, { xPercent: -50, yPercent: -50, opacity: 0 });
 
@@ -77,18 +78,18 @@ export function NeedleCursor() {
     })();
 
     return () => {
+      cancelled = true;
       document.body.classList.remove("has-needle-cursor");
       cleanup?.();
     };
   }, []);
 
-  if (!enabled) return null;
-
   return (
     <div
       ref={dotRef}
       aria-hidden="true"
-      className="pointer-events-none fixed left-0 top-0 z-[1300] h-2 w-2 rounded-full bg-ink"
+      style={{ opacity: 0 }}
+      className="pointer-events-none fixed left-0 top-0 z-[1300] hidden h-2 w-2 rounded-full bg-ink xl:block"
     />
   );
 }
