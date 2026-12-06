@@ -23,7 +23,11 @@ type CaseStudyPageProps = {
 };
 
 export async function generateStaticParams() {
-  return PROJECTS.map((p) => ({ slug: p.slug }));
+  const caseStudies = PROJECTS.filter((p) => p.hasCaseStudy);
+  if (caseStudies.length === 0) {
+    return [{ slug: "__none__" }];
+  }
+  return caseStudies.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({
@@ -61,7 +65,7 @@ export default function CaseStudyPage({ params }: CaseStudyPageProps) {
 async function CaseStudyContent({ params }: CaseStudyPageProps) {
   const { slug } = await params;
   const project = getProjectBySlug(slug);
-  if (!project) notFound();
+  if (!project || !project.hasCaseStudy) notFound();
 
   const mdxPath = path.join(process.cwd(), "content", "work", `${slug}.mdx`);
   if (!fs.existsSync(mdxPath)) notFound();

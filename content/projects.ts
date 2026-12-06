@@ -13,66 +13,68 @@ export type Project = {
 
 export const PROJECTS: Project[] = [
   {
-    slug: "fehres",
+    slug: "my-streats",
     index: 1,
-    title: "Fehres",
+    title: "My Streats",
     outcome:
-      "Cut cold-start latency by 42% and rebuilt offline-first catalog sync for daily field teams.",
+      "A UK street-food discovery app: vendors manage menus and push real-time offers, and shoppers collect NFC loyalty stamps.",
     platform: "Both",
     year: 2025,
-    storeUrl: "https://play.google.com/store",
-    cover: "/screens/fehres-1.svg",
-    screens: ["/screens/fehres-1.svg", "/screens/fehres-2.svg"],
-    hasCaseStudy: true,
+    storeUrl: "https://play.google.com/store/apps/details?id=com.myStreats.app",
+    cover: "/screens/my-streats-1.svg",
+    screens: ["/screens/my-streats-1.svg"],
+    hasCaseStudy: false,
   },
   {
     slug: "kulture-shock",
     index: 2,
     title: "Kulture Shock",
     outcome:
-      "Shipped a creator discovery feed with instant audio-clip previews and zero-jank pagination.",
+      "A social dating app built on live, game-based interactions instead of swiping, from elimination-style games to timed Quick Dates.",
     platform: "Both",
-    year: 2024,
-    storeUrl: "https://play.google.com/store",
+    year: 2026,
+    storeUrl: "https://play.google.com/store/apps/details?id=com.kultureshock.app",
     cover: "/screens/kulture-1.svg",
     screens: ["/screens/kulture-1.svg"],
-    hasCaseStudy: true,
+    hasCaseStudy: false,
   },
   {
-    slug: "insida",
+    slug: "fehres",
     index: 3,
-    title: "Insida",
+    title: "Fehres",
     outcome:
-      "Unified booking, deep-linked invites, and real-time status updates in a single release.",
+      "An Arabic EPUB reader with highlighting, bookmarks, reviews and author follows, plus an ad-free in-app purchase.",
     platform: "Android",
     year: 2024,
-    cover: "/screens/insida-1.svg",
-    screens: ["/screens/insida-1.svg"],
-    hasCaseStudy: true,
+    storeUrl: "https://play.google.com/store/apps/details?id=com.fehres.app",
+    cover: "/screens/fehres-1.svg",
+    screens: ["/screens/fehres-1.svg", "/screens/fehres-2.svg"],
+    hasCaseStudy: false,
   },
   {
-    slug: "discover-chat",
+    slug: "shopease",
     index: 4,
-    title: "Discover Chat",
+    title: "Shopease",
     outcome:
-      "Re-architected message queueing and push notifications to hold 99.6% crash-free sessions.",
+      "Shared family shopping lists built from QR scans and receipt scanning, with grocery and expense tracking in one app.",
     platform: "Both",
     year: 2024,
-    cover: "/screens/discover-1.svg",
-    screens: ["/screens/discover-1.svg"],
-    hasCaseStudy: true,
+    storeUrl: "https://play.google.com/store/apps/details?id=com.shopease.app",
+    cover: "/screens/shopease-1.svg",
+    screens: ["/screens/shopease-1.svg"],
+    hasCaseStudy: false,
   },
   {
-    slug: "rootine",
+    slug: "spotz-global",
     index: 5,
-    title: "Rootine",
-    outcome:
-      "Personal habit and focus companion built with local-first streaks and calm daily check-ins.",
-    platform: "Android",
-    year: 2025,
-    cover: "/screens/rootine-1.svg",
-    screens: ["/screens/rootine-1.svg"],
-    hasCaseStudy: true,
+    title: "Spotz Global",
+    outcome: "All-in-one lifestyle app that helps you move, eat, book, and pay—fast.",
+    platform: "Both",
+    year: 2026,
+    storeUrl: "https://play.google.com/store/apps/details?id=com.limitless.spotz",
+    cover: "/screens/spotz-global-1.svg",
+    screens: ["/screens/spotz-global-1.svg"],
+    hasCaseStudy: false,
   },
 ];
 
@@ -81,7 +83,9 @@ export function getProjectBySlug(slug: string): Project | undefined {
 }
 
 export function getNextProject(slug: string): Project {
-  const idx = PROJECTS.findIndex((p) => p.slug === slug);
-  if (idx === -1) return PROJECTS[0];
-  return PROJECTS[(idx + 1) % PROJECTS.length];
+  const caseStudies = PROJECTS.filter((p) => p.hasCaseStudy);
+  const pool = caseStudies.length > 0 ? caseStudies : PROJECTS;
+  const idx = pool.findIndex((p) => p.slug === slug);
+  if (idx === -1) return pool[0];
+  return pool[(idx + 1) % pool.length];
 }

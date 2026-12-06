@@ -28,6 +28,8 @@ export const TOOLBOX_TREE: ToolNode = {
       label: "State management",
       children: [
         { id: "bloc", label: "BLoC / Cubit" },
+        { id: "provider", label: "Provider" },
+        { id: "getx", label: "GetX" },
         { id: "riverpod", label: "Riverpod" },
       ],
     },
@@ -35,16 +37,17 @@ export const TOOLBOX_TREE: ToolNode = {
       id: "backend",
       label: "Backend & Data",
       children: [
-        { id: "firebase", label: "Firebase (Auth, Firestore, FCM)" },
+        { id: "dart-frog", label: "Dart Frog" },
+        { id: "firebase", label: "Firebase (Auth, Firestore, FCM, RTDB)" },
         { id: "supabase", label: "Supabase (Postgres, Realtime, RLS)" },
-        { id: "drift", label: "SQLite / Drift (Offline-first)" },
+        { id: "hive", label: "SQLite & Hive (Offline-first)" },
       ],
     },
     {
       id: "quality",
       label: "Quality & Release",
       children: [
-        { id: "crashlytics", label: "Firebase Crashlytics" },
+        { id: "crashlytics", label: "Firebase Crashlytics, Sentry" },
         { id: "devtools", label: "Flutter DevTools & Frame Profiling" },
         { id: "fastlane", label: "Play Console & App Store Connect" },
       ],
@@ -53,6 +56,7 @@ export const TOOLBOX_TREE: ToolNode = {
       id: "web",
       label: "Web",
       children: [
+        { id: "flutter-web", label: "Flutter Web" },
         { id: "nextjs", label: "Next.js (App Router)" },
         { id: "tailwind", label: "TypeScript & Tailwind CSS" },
       ],
@@ -64,6 +68,8 @@ export const TOOLBOX_TREE: ToolNode = {
         { id: "git", label: "Git & GitHub Actions" },
         { id: "figma", label: "Figma handoff" },
         { id: "postman", label: "Postman & OpenAPI" },
+        { id: "antigravity", label: "Antigravity" },
+        { id: "claude-code", label: "Claude Code" },
       ],
     },
   ],

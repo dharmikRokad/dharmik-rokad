@@ -95,19 +95,25 @@ export function SelectedWork() {
 
                   {/* Title & Outcome */}
                   <div className="md:col-span-6">
-                    <Link
-                      href={`/work/${project.slug}`}
-                      onClick={() =>
-                        trackEvent("work_row_open", { slug: project.slug })
-                      }
-                      className="inline-flex items-center gap-2 font-display text-2xl text-ink group-hover:underline decoration-accent decoration-2 underline-offset-4 md:text-3xl"
-                    >
-                      {project.title}
-                      <ArrowUpRight
-                        className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        strokeWidth={1.5}
-                      />
-                    </Link>
+                    {project.hasCaseStudy ? (
+                      <Link
+                        href={`/work/${project.slug}`}
+                        onClick={() =>
+                          trackEvent("work_row_open", { slug: project.slug })
+                        }
+                        className="inline-flex items-center gap-2 font-display text-2xl text-ink group-hover:underline decoration-accent decoration-2 underline-offset-4 md:text-3xl"
+                      >
+                        {project.title}
+                        <ArrowUpRight
+                          className="h-5 w-5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                          strokeWidth={1.5}
+                        />
+                      </Link>
+                    ) : (
+                      <span className="inline-flex items-center gap-2 font-display text-2xl text-ink md:text-3xl">
+                        {project.title}
+                      </span>
+                    )}
                     <p className="mt-2 text-ink-soft">{project.outcome}</p>
                   </div>
 

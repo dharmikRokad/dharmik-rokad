@@ -10,7 +10,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/contact`, changeFrequency: "monthly", priority: 0.7 },
   ];
 
-  const caseStudies: MetadataRoute.Sitemap = PROJECTS.map((p) => ({
+  const caseStudies: MetadataRoute.Sitemap = PROJECTS.filter(
+    (p) => p.hasCaseStudy
+  ).map((p) => ({
     url: `${base}/work/${p.slug}`,
     changeFrequency: "monthly",
     priority: 0.8,
