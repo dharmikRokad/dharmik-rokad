@@ -11,8 +11,9 @@ if (!fs.existsSync(htmlPath)) {
 }
 
 const rawHtml = fs.readFileSync(htmlPath, "utf8");
-// Strip script/style tags and HTML tags to inspect visible text
+// Strip head, script/style tags, and HTML tags to inspect visible body text
 const text = rawHtml
+  .replace(/<head[\s\S]*?<\/head>/gi, " ")
   .replace(/<script[\s\S]*?<\/script>/gi, " ")
   .replace(/<style[\s\S]*?<\/style>/gi, " ")
   .replace(/<[^>]+>/g, " ")
@@ -29,7 +30,8 @@ function expectCount(label, pattern, expected) {
   }
 }
 
-// Section 2 "say it once" checks on homepage
+// Section 2 "say it once" checks on homepage (updated for Change Spec 01)
+expectCount("Hero name 'Dharmik Rokad'", /Dharmik Rokad/g, 1);
 expectCount(
   "Hero tagline",
   /Flutter apps that hold up after launch day\./g,
@@ -40,7 +42,7 @@ expectCount(
   /Available for freelance projects/g,
   1
 );
-expectCount("Nav CTA 'Let’s talk'", /Let’s talk/g, 1);
+expectCount("Hero CTA 'Let’s talk'", /Let’s talk/g, 1);
 expectCount("Hero CTA 'See my work'", /See my work/g, 1);
 expectCount("Résumé link 'Download résumé'", /Download résumé/g, 1);
 expectCount("Proof label 'Production apps'", /Production apps/g, 1);

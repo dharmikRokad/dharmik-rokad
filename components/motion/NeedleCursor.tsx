@@ -33,11 +33,15 @@ export function NeedleCursor() {
       const yTo = gsap.quickTo(dot, "y", { duration: 0.15, ease: "power3.out" });
 
       const onMove = (e: PointerEvent) => {
+        const target = e.target as HTMLElement | null;
+        if (target?.closest("[data-sticker]")) {
+          gsap.set(dot, { opacity: 0 });
+          return;
+        }
         gsap.set(dot, { opacity: 1 });
         xTo(e.clientX);
         yTo(e.clientY);
 
-        const target = e.target as HTMLElement | null;
         const isInteractive = Boolean(target?.closest(INTERACTIVE_SELECTOR));
         if (isInteractive) {
           gsap.to(dot, {

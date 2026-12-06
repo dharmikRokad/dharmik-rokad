@@ -4,24 +4,32 @@ import { useEffect, useRef, useState } from "react";
 import { SITE_META } from "@/content/site";
 import { loadGsap, prefersReducedMotion } from "@/lib/gsap";
 
+const LOADER_SEEN_KEY = "woven-loader-seen";
+
 export function Loader() {
-  const [visible, setVisible] = useState(true);
+  const [visible, setVisible] = useState(false);
   const [progress, setProgress] = useState(0);
   const overlayRef = useRef<HTMLDivElement>(null);
   const lineRef = useRef<SVGLineElement>(null);
   const nodeRef = useRef<SVGCircleElement>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion()) {
-      const id = requestAnimationFrame(() => setVisible(false));
-      return () => cancelAnimationFrame(id);
+    if (prefersReducedMotion()) return;
+    try {
+      if (sessionStorage.getItem(LOADER_SEEN_KEY)) return;
+    } catch {
+      return;
     }
 
     let cancelled = false;
     let revert: (() => void) | undefined;
+    const rafId = requestAnimationFrame(() => {
+      if (!cancelled) setVisible(true);
+    });
 
     (async () => {
       const { gsap } = await loadGsap();
+      await new Promise((r) => requestAnimationFrame(r));
       const overlay = overlayRef.current;
       if (cancelled || !overlay || !overlay.isConnected) return;
 
@@ -30,11 +38,16 @@ export function Loader() {
       const ctx = gsap.context(() => {
         const tl = gsap.timeline({
           onComplete: () => {
+            try {
+              sessionStorage.setItem(LOADER_SEEN_KEY, "1");
+            } catch {
+              // ignore
+            }
             if (!cancelled) setVisible(false);
           },
         });
 
-        // 2.0s compulsory count-up (0% -> 100%) synced with thread draw
+        // 2.0s count-up (0% -> 100%) synced with thread draw
         tl.to(
           counter,
           {
@@ -83,6 +96,7 @@ export function Loader() {
 
     return () => {
       cancelled = true;
+      cancelAnimationFrame(rafId);
       revert?.();
     };
   }, []);
@@ -98,7 +112,7 @@ export function Loader() {
     >
       {/* Top bar */}
       <div className="flex items-center justify-between font-label text-ink-soft">
-        <span>{SITE_META.name}</span>
+        <span>Woven · Portfolio</span>
         <span>Flutter Developer</span>
       </div>
 
