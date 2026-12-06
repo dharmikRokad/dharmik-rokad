@@ -1,6 +1,8 @@
 export type AnalyticsEventName =
-  | "cta_nav_talk"
+  | "cta_hero_talk"
   | "cta_hero_work"
+  | "sticker_drag"
+  | "sticker_throw_count"
   | "card_expand"
   | "work_row_open"
   | "faq_open"

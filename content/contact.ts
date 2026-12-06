@@ -62,7 +62,7 @@ export const CONTACT_SECTION = {
 } as const;
 
 export const FOOTER_CONTENT = {
-  copyright: "© 2026 Dharmik Rokad",
+  copyright: "© 2026 · All rights reserved",
   builtWith: "Built with Next.js and GSAP",
   backToTopLabel: "Back to top",
 } as const;

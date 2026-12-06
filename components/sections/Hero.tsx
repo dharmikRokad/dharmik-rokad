@@ -1,164 +1,132 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
-import { HERO_CONTENT } from "@/content/site";
-import { PROJECTS } from "@/content/projects";
+import { useEffect, useRef } from "react";
+import { HERO_SPEC } from "@/content/hero";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
-import { PhoneFrame } from "@/components/ui/PhoneFrame";
+import { StickerRing } from "@/components/motion/StickerRing";
 import { trackEvent } from "@/lib/analytics";
-import { prefersReducedMotion } from "@/lib/gsap";
-
-const HERO_SCREENS = PROJECTS.slice(0, 4).map((p) => ({
-  slug: p.slug,
-  title: p.title,
-  src: p.cover,
-}));
+import { loadGsap, prefersReducedMotion } from "@/lib/gsap";
 
 export function Hero() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [wiping, setWiping] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
+  const detailsRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (prefersReducedMotion() || paused) return;
-    timerRef.current = setInterval(() => {
-      setWiping(true);
-      setTimeout(() => {
-        setActiveIndex((prev) => (prev + 1) % HERO_SCREENS.length);
-        setWiping(false);
-      }, 180);
-    }, 4000);
+    if (prefersReducedMotion()) return;
+    const container = detailsRef.current;
+    if (!container) return;
+
+    let cancelled = false;
+    let revert: (() => void) | undefined;
+
+    (async () => {
+      const { gsap } = await loadGsap();
+      if (cancelled || !container.isConnected) return;
+
+      const items = Array.from(container.children);
+      const ctx = gsap.context(() => {
+        gsap.fromTo(
+          items,
+          { opacity: 0, y: 24 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.65,
+            ease: "power3.out",
+            stagger: 0.06,
+          }
+        );
+      }, container);
+
+      revert = () => ctx.revert();
+    })();
 
     return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
+      cancelled = true;
+      revert?.();
     };
-  }, [paused]);
+  }, []);
 
-  const handleDotSelect = (idx: number) => {
-    if (idx === activeIndex) return;
-    if (!prefersReducedMotion()) {
-      setWiping(true);
-      setTimeout(() => {
-        setActiveIndex(idx);
-        setWiping(false);
-      }, 160);
-    } else {
-      setActiveIndex(idx);
-    }
+  const handleTalkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    trackEvent("cta_hero_talk");
+    const contactEl = document.getElementById("contact");
+    if (!contactEl) return;
+    e.preventDefault();
+    contactEl.scrollIntoView({
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+    setTimeout(() => {
+      const firstInput = contactEl.querySelector<HTMLInputElement>(
+        'input[name="name"]'
+      );
+      firstInput?.focus({ preventScroll: true });
+    }, 450);
   };
-
-  const currentScreen = HERO_SCREENS[activeIndex];
 
   return (
     <section
       id="hero"
       data-stitch="hero"
-      className="relative pt-24 pb-12 md:pt-28 md:pb-16"
+      className="relative flex min-h-[100svh] items-center pt-24 pb-12 lg:pt-20 lg:pb-12"
     >
-      <div className="woven-container">
+      <div className="woven-container w-full">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-8">
-          {/* Left 7 columns: Type & Controls */}
-          <div className="lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-3">
+          {/* Sticker ring: on top on mobile, columns 8-12 on desktop */}
+          <div className="order-1 lg:order-2 lg:col-span-5">
+            <StickerRing />
+          </div>
+
+          {/* Hero details: columns 1-7 on desktop */}
+          <div
+            ref={detailsRef}
+            className="order-2 lg:order-1 lg:col-span-7"
+          >
+            <div>
               <Chip>
                 <span
                   aria-hidden="true"
-                  className="h-2 w-2 rounded-full bg-accent border border-ink"
+                  className="h-2 w-2 rounded-full border border-ink bg-accent"
                 />
-                {HERO_CONTENT.availability}
+                {HERO_SPEC.availability}
               </Chip>
             </div>
 
-            <h1 className="text-display mt-5 text-ink">
-              {HERO_CONTENT.tagline}
-            </h1>
+            <h1 className="text-display mt-5 text-ink">{HERO_SPEC.name}</h1>
 
-            <p className="mt-5 max-w-xl text-base md:text-lg text-ink-soft">
-              {HERO_CONTENT.supportingLines.project}
+            <p className="font-display mt-3 text-2xl text-ink sm:text-3xl">
+              {HERO_SPEC.tagline}
             </p>
 
-            <div className="mt-6 flex flex-wrap items-center gap-6">
+            <p className="mt-4 max-w-xl text-base text-ink-soft md:text-lg">
+              {HERO_SPEC.supportingLine}
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-4">
+              <Button href="#contact" onClick={handleTalkClick}>
+                {HERO_SPEC.primaryCta}
+              </Button>
               <Button
                 href="#work"
+                variant="secondary"
                 onClick={() => trackEvent("cta_hero_work")}
               >
-                {HERO_CONTENT.ctaLabel}
+                {HERO_SPEC.secondaryCta}
               </Button>
+            </div>
 
+            {/* Scroll cue */}
+            <div className="mt-8">
               <a
                 href="#proof"
                 aria-label="Scroll to key numbers"
-                className="inline-flex items-center gap-2.5 text-ink-soft hover:text-ink transition-colors"
+                className="inline-flex items-center gap-2.5 text-ink-soft transition-colors hover:text-ink"
               >
                 <span
                   aria-hidden="true"
                   className="h-6 w-px border-l border-dashed border-ink/50"
                 />
-                <span className="font-label">{HERO_CONTENT.scrollCue}</span>
+                <span className="font-label">{HERO_SPEC.scrollCue}</span>
               </a>
-            </div>
-          </div>
-
-          {/* Right 5 columns: PhoneFrame Carousel (I-05) */}
-          <div className="lg:col-span-5 flex flex-col items-center lg:items-end">
-            <div
-              className="w-full max-w-[260px] sm:max-w-[275px]"
-              onMouseEnter={() => setPaused(true)}
-              onMouseLeave={() => setPaused(false)}
-            >
-              <PhoneFrame label={`${currentScreen.title} app preview`}>
-                <div
-                  className={`relative h-full w-full transition-all duration-300 ${
-                    wiping
-                      ? "opacity-0 scale-[0.98]"
-                      : "opacity-100 scale-100"
-                  }`}
-                >
-                  <Image
-                    src={currentScreen.src}
-                    alt={`${currentScreen.title} mobile screen`}
-                    width={360}
-                    height={760}
-                    priority
-                    className="h-full w-full object-cover"
-                  />
-                </div>
-                {/* Thread-stitch wipe indicator */}
-                <div
-                  aria-hidden="true"
-                  className={`pointer-events-none absolute inset-x-0 top-1/2 h-[2px] -translate-y-1/2 border-t-2 border-dashed border-accent transition-opacity duration-150 ${
-                    wiping ? "opacity-100" : "opacity-0"
-                  }`}
-                />
-              </PhoneFrame>
-
-              {/* Dot selector */}
-              <div className="mt-4 flex items-center justify-between px-2">
-                <span className="font-label text-ink-soft">
-                  {currentScreen.title}
-                </span>
-                <div className="flex items-center gap-2" role="tablist" aria-label="App previews">
-                  {HERO_SCREENS.map((screen, idx) => {
-                    const isCurrent = idx === activeIndex;
-                    return (
-                      <button
-                        key={screen.slug}
-                        type="button"
-                        role="tab"
-                        aria-selected={isCurrent}
-                        aria-label={`Show ${screen.title} preview`}
-                        onClick={() => handleDotSelect(idx)}
-                        className={`h-2.5 w-2.5 rounded-full border border-ink transition-all duration-200 cursor-pointer ${
-                          isCurrent ? "bg-accent scale-110" : "bg-bg"
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
             </div>
           </div>
         </div>

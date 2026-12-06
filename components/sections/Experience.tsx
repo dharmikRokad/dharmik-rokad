@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { Award, FileText } from "lucide-react";
 import { EXPERIENCE_HEADER, EXPERIENCE_ROLES } from "@/content/experience";
@@ -17,28 +16,15 @@ export function Experience() {
       className="woven-section border-t border-dashed border-ink/35"
     >
       <div className="woven-container">
-        {/* Header with circular dashed-stitch portrait and single résumé link */}
+        {/* Header with single résumé link (portrait moved to Hero per Change Spec 01) */}
         <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-          <Reveal className="flex items-center gap-6">
-            <div className="shrink-0 rounded-full border-2 border-dashed border-ink p-1.5">
-              <div className="h-20 w-20 overflow-hidden rounded-full border border-ink bg-surface md:h-24 md:w-24">
-                <Image
-                  src={EXPERIENCE_HEADER.portraitSrc}
-                  alt={EXPERIENCE_HEADER.portraitAlt}
-                  width={96}
-                  height={96}
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            </div>
-            <div>
-              <p className="font-label text-ink-soft">
-                {EXPERIENCE_HEADER.eyebrow}
-              </p>
-              <h2 className="text-h2 mt-2 text-ink">
-                {EXPERIENCE_HEADER.heading}
-              </h2>
-            </div>
+          <Reveal>
+            <p className="font-label text-ink-soft">
+              {EXPERIENCE_HEADER.eyebrow}
+            </p>
+            <h2 className="text-h2 mt-2 text-ink">
+              {EXPERIENCE_HEADER.heading}
+            </h2>
           </Reveal>
 
           <div>

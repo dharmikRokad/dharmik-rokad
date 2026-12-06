@@ -9,17 +9,11 @@ export const SITE_META = {
 } as const;
 
 export const NAV_LINKS = [
+  { label: "Home", href: "/#hero", sectionId: "hero" },
   { label: "Work", href: "/#work", sectionId: "work" },
-  { label: "How I work", href: "/#how-i-work", sectionId: "how-i-work" },
   { label: "Experience", href: "/#experience", sectionId: "experience" },
-  { label: "Toolbox", href: "/#toolbox", sectionId: "toolbox" },
   { label: "FAQ", href: "/#faq", sectionId: "faq" },
 ] as const;
-
-export const NAV_CTA = {
-  label: "Let’s talk",
-  href: "/#contact",
-} as const;
 
 export type AudienceMode = "project" | "hiring";
 
