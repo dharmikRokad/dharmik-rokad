@@ -97,3 +97,59 @@ export const WHERE_TO_START = {
   ] satisfies StartCard[],
   ctaLabel: "Talk about this",
 } as const;
+
+export type ProcessStep = {
+  id: string;
+  index: number;
+  title: string;
+  description: string;
+  deliverable: string;
+  detail: string;
+};
+
+export const PROCESS_SECTION = {
+  eyebrow: "How I work",
+  heading: "Four clear seams from idea to steady production.",
+  steps: [
+    {
+      id: "scope",
+      index: 1,
+      title: "Scope",
+      description:
+        "We map the core user flows, edge cases, and backend contracts before a single widget is written.",
+      deliverable: "What you hold at the end: a written scope and milestone estimate.",
+      detail:
+        "Every screen and integration is broken into testable deliverables so there are no surprise detours mid-build.",
+    },
+    {
+      id: "build",
+      index: 2,
+      title: "Build",
+      description:
+        "Iterative Flutter development with clean state boundaries, automated checks, and steady progress demos.",
+      deliverable: "What you hold at the end: a working build every week.",
+      detail:
+        "You test real builds on your own phone throughout the build, keeping feedback tight and grounded.",
+    },
+    {
+      id: "ship",
+      index: 3,
+      title: "Ship",
+      description:
+        "Store assets, signing keys, release tracks, and review-guideline checks handled end to end.",
+      deliverable: "What you hold at the end: a store-ready release.",
+      detail:
+        "Both Play Store and App Store submissions are prepared with clean release notes and staged rollouts.",
+    },
+    {
+      id: "support",
+      index: 4,
+      title: "Support",
+      description:
+        "Post-launch telemetry, crash triage, and rapid patches while real users settle into the app.",
+      deliverable: "What you hold at the end: crash monitoring and a fix window.",
+      detail:
+        "Launch day is the start of real-world feedback; I stay on hand to keep crash-free sessions high.",
+    },
+  ] satisfies ProcessStep[],
+} as const;
