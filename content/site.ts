@@ -3,7 +3,7 @@ export const SITE_META = {
   title: "Dharmik Rokad — Flutter Developer",
   description:
     "Flutter apps that hold up after launch day. Mobile & web engineering from Surat, India.",
-  url: "https://dharmikrokad.dev",
+  url: "https://dharmik-rokad.vercel.app",
   loaderText: "Compiling…",
   hotReloadToast: "Hot reload ✓",
 } as const;
