@@ -39,7 +39,7 @@ export const EXPERIENCE_ROLES: Role[] = [
 },
   {
   id: "novicbase",
-  company: "Novicbase",
+  company: "Novicbase Pvt Ltd",
   role: "Flutter Developer",
   start: "Jun 2025",
   end: "Aug 2026",
