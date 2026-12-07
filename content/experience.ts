@@ -26,31 +26,41 @@ export const EXPERIENCE_HEADER = {
 } as const;
 
 export const EXPERIENCE_ROLES: Role[] = [
+{
+  id: "indopo",
+  company: "Indopo Care",
+  role: "Freelance Flutter Developer",
+  start: "Sep 2026", // month and year you started
+  end: "Dec 2026",
+  bullets: [
+    "Part of the core team from day one, taking the product from client discussions on the idea through to implementation.",
+    "Built the partner app and the admin panel used to manage partners, working alongside a backend developer and a user-app developer.",
+  ],
+},
   {
-    id: "novicbase",
-    company: "Novicbase",
-    role: "Flutter Developer",
-    start: "Jun 2025",
-    end: "Present",
-    bullets: [
-      "Own end-to-end mobile architecture from API contract design through store release.",
-      "Establish code-review checklists, release hygiene, and crash-triage workflows across client builds.",
-      "Partner directly with founders to translate product goals into predictable sprint milestones.",
-    ],
-  },
-  {
-    id: "daydreamsoft",
-    company: "Daydreamsoft Infotech LLP",
-    role: "Flutter Developer",
-    start: "Oct 2023",
-    end: "May 2025",
-    bullets: [
-      "Built and maintained cross-platform client applications with a focus on frame stability and clean state.",
-      "Mentored junior engineers on widget composition, debugging, and store deployment standards.",
-      "Reduced recurring production regressions through structured QA handoffs and telemetry.",
-    ],
-    awards: ["Top Performer 2024", "Best Fresher 2023"],
-  },
+  id: "novicbase",
+  company: "Novicbase",
+  role: "Flutter Developer",
+  start: "Jun 2025",
+  end: "Aug 2026",
+  bullets: [
+    "Led a team of developers across multiple mobile projects, overseeing task planning, execution and on-time delivery.",
+    "Worked hands-on with ad integration and monetisation strategies across the team's apps.",
+    "Contributed to the completion and launch of the team's applications.",
+  ],
+},
+{
+  id: "daydreamsoft",
+  company: "Daydreamsoft Infotech LLP",
+  role: "Flutter Developer",
+  start: "Oct 2023",
+  end: "May 2025",
+  bullets: [
+    "Delivered 10+ mobile apps end to end across Clean Architecture, MVVM and MVC codebases.",
+    "Implemented payment integration, deep linking and real-time features in client apps.",
+  ],
+  awards: ["Top Performer 2024", "Best Fresher 2023"],
+},
 ];
 
 export const EDUCATION_SECTION = {
