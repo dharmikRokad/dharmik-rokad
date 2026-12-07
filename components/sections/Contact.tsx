@@ -531,7 +531,6 @@ export function Contact() {
         <footer className="mt-12 flex flex-col justify-between gap-4 border-t border-dashed border-band-ink/25 pt-6 sm:flex-row sm:items-center">
           <div className="flex flex-wrap items-center gap-6 font-label text-band-ink-soft">
             <span>{FOOTER_CONTENT.copyright}</span>
-            <span>{FOOTER_CONTENT.builtWith}</span>
             <span className="hidden md:inline-flex items-center gap-1.5">
               Press
               <kbd className="border border-band-ink/40 px-1.5 py-0.5 text-[10px] text-band-ink">
