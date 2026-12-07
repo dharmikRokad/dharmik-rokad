@@ -32,7 +32,7 @@ export const TESTIMONIALS: Testimonial[] = [
     role: "Backend Developer",
     company: "Novicbase LLP",
     quote:
-      "Weekly builds arrived like clockwork, edge cases were caught before QA, and his handover notes made maintenance effortless.",
+      "Beyond the code, he communicates clearly, gives honest updates, and takes ownership through to release. I'd gladly work with him again and recommend him to any team looking for a reliable Flutter developer.",
   },
   {
     id: "note-3",
@@ -40,6 +40,6 @@ export const TESTIMONIALS: Testimonial[] = [
     role: "CEO",
     company: "Novicbase",
     quote:
-      "Dharmik worked with us as a Flutter Developer, building and maintaining mobile apps, troubleshooting technical issues, and collaborating with the development team. He performed his duties with professionalism, dedication, and a positive attitude, and we appreciate his valuable contributions to the organization.",
+      "Dharmik worked with us as a Flutter Developer, building and maintaining mobile apps, troubleshooting technical issues, and collaborating with the development team. He performed his duties with dedication, and a positive attitude, we appreciate his valuable contributions to the organization.",
   },
 ];
