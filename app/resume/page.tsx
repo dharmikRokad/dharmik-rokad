@@ -79,7 +79,8 @@ export default function ResumePage() {
               <ul className="mt-3 space-y-2 text-sm text-ink-soft">
                 {PROJECTS.map((p) => (
                   <li key={p.slug}>
-                    <strong className="text-ink">{p.title}</strong> ({p.platform},{" "}
+                    <strong className="text-ink">{p.title}</strong> (
+                    {p.platformLinks?.map((l) => l.label).join(" / ") ?? "App"},{" "}
                     {p.year}) — {p.outcome}
                   </li>
                 ))}

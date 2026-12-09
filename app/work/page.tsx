@@ -32,10 +32,7 @@ export default function AllWorkPage() {
 
           <div className="mt-14 space-y-12 border-t border-dashed border-ink/35 pt-12">
             {PROJECTS.map((project) => {
-              const links =
-                project.platformLinks && project.platformLinks.length > 0
-                  ? project.platformLinks
-                  : [{ label: project.platform, url: project.storeUrl }];
+              const links = project.platformLinks ?? [];
 
               return (
                 <article

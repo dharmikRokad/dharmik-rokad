@@ -14,9 +14,7 @@ import { loadGsap, prefersReducedMotion } from "@/lib/gsap";
 const MAX_FEATURED = 5;
 
 function getPlatformLinks(project: Project) {
-  if (project.platformLinks && project.platformLinks.length > 0) {
-    return project.platformLinks;
-  } 
+  return project.platformLinks ?? [];
 }
 
 export function SelectedWork() {
