@@ -111,6 +111,25 @@ export const PROJECTS: Project[] = [
     screens: ["/screens/spotz-global-1.svg"],
     hasCaseStudy: false,
   },
+  {
+    slug: "spotz-global",
+    index: 5,
+    title: "Spotz Global",
+    outcome:
+      "All-in-one lifestyle app that helps you move, eat, book, and pay—fast.",
+    platformLinks: [
+      {
+        label: "Android",
+        url: "https://play.google.com/store/apps/details?id=com.limitless.spotz",
+      },
+      { label: "iOS" },
+    ],
+    tech: ["Flutter", "Dart", "Stripe", "Firebase", "Maps"],
+    year: 2026,
+    cover: "/screens/spotz-global-1.svg",
+    screens: ["/screens/spotz-global-1.svg"],
+    hasCaseStudy: false,
+  },
 ];
 
 export function getProjectBySlug(slug: string): Project | undefined {

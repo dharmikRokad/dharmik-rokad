@@ -31,24 +31,7 @@ export function HotReload() {
       toastTimerRef.current = setTimeout(() => setToastVisible(false), 2000);
     };
 
-    const onKeyDown = async (e: KeyboardEvent) => {
-      if (window.innerWidth < 768) return;
-      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-      if (e.key !== "r" && e.key !== "R") return;
-
-      const target = e.target as HTMLElement | null;
-      if (target) {
-        const tag = target.tagName.toLowerCase();
-        if (
-          tag === "input" ||
-          tag === "textarea" ||
-          tag === "select" ||
-          target.isContentEditable
-        ) {
-          return;
-        }
-      }
-
+    const triggerHotReload = async (origin?: { x: number; y: number }) => {
       if (animatingRef.current) return;
 
       const current =
@@ -58,6 +41,9 @@ export function HotReload() {
       const next: ThemeMode = current === "dark" ? "light" : "dark";
 
       trackEvent("hot_reload_used", { theme: next });
+      window.dispatchEvent(
+        new CustomEvent("woven:theme-changed", { detail: { theme: next } })
+      );
 
       if (prefersReducedMotion()) {
         applyTheme(next);
@@ -66,7 +52,7 @@ export function HotReload() {
       }
 
       animatingRef.current = true;
-      const { x, y } = pointerRef.current;
+      const { x, y } = origin ?? pointerRef.current;
 
       const overlay = document.createElement("div");
       overlay.setAttribute("aria-hidden", "true");
@@ -100,12 +86,44 @@ export function HotReload() {
       }
     };
 
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (window.innerWidth < 768) return;
+      if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      if (e.key !== "r" && e.key !== "R") return;
+
+      const target = e.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName.toLowerCase();
+        if (
+          tag === "input" ||
+          tag === "textarea" ||
+          tag === "select" ||
+          target.isContentEditable
+        ) {
+          return;
+        }
+      }
+
+      void triggerHotReload();
+    };
+
+    const onCustomTrigger = (e: Event) => {
+      const detail = (e as CustomEvent<{ x?: number; y?: number }>).detail;
+      const origin =
+        detail && typeof detail.x === "number" && typeof detail.y === "number"
+          ? { x: detail.x, y: detail.y }
+          : undefined;
+      void triggerHotReload(origin);
+    };
+
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("woven:hot-reload", onCustomTrigger);
 
     return () => {
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("woven:hot-reload", onCustomTrigger);
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);

@@ -119,6 +119,16 @@ export function Contact() {
     }
   };
 
+  const clearFieldError = (field: FieldName) => {
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+    if (serverError) setServerError(null);
+  };
+
   const validateField = (field: FieldName, val: string) => {
     const schema = contactSchema.shape[field];
     const res = schema.safeParse(val);
@@ -351,9 +361,10 @@ export function Contact() {
                       required
                       value={values.name}
                       onFocus={markFormStart}
-                      onChange={(e) =>
-                        setValues((v) => ({ ...v, name: e.target.value }))
-                      }
+                      onChange={(e) => {
+                        setValues((v) => ({ ...v, name: e.target.value }));
+                        clearFieldError("name");
+                      }}
                       onBlur={(e) => validateField("name", e.target.value)}
                       aria-invalid={Boolean(errors.name)}
                       className={inputClass}
@@ -380,9 +391,10 @@ export function Contact() {
                       required
                       value={values.email}
                       onFocus={markFormStart}
-                      onChange={(e) =>
-                        setValues((v) => ({ ...v, email: e.target.value }))
-                      }
+                      onChange={(e) => {
+                        setValues((v) => ({ ...v, email: e.target.value }));
+                        clearFieldError("email");
+                      }}
                       onBlur={(e) => validateField("email", e.target.value)}
                       aria-invalid={Boolean(errors.email)}
                       className={inputClass}
@@ -485,9 +497,10 @@ export function Contact() {
                     required
                     value={values.message}
                     onFocus={markFormStart}
-                    onChange={(e) =>
-                      setValues((v) => ({ ...v, message: e.target.value }))
-                    }
+                    onChange={(e) => {
+                      setValues((v) => ({ ...v, message: e.target.value }));
+                      clearFieldError("message");
+                    }}
                     onBlur={(e) => validateField("message", e.target.value)}
                     aria-invalid={Boolean(errors.message)}
                     className={inputClass}

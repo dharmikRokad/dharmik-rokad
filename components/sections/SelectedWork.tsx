@@ -7,7 +7,6 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { PROJECTS, type Project } from "@/content/projects";
 import { PhoneFrame } from "@/components/ui/PhoneFrame";
 import { Chip } from "@/components/ui/Chip";
-import { Button } from "@/components/ui/Button";
 import { trackEvent } from "@/lib/analytics";
 import { loadGsap, prefersReducedMotion } from "@/lib/gsap";
 
@@ -15,6 +14,79 @@ const MAX_FEATURED = 5;
 
 function getPlatformLinks(project: Project) {
   return project.platformLinks ?? [];
+}
+
+function ProjectScreenCarousel({
+  screens,
+  title,
+}: {
+  screens: string[];
+  title: string;
+}) {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const hasMultiple = screens.length > 1;
+
+  useEffect(() => {
+    if (!hasMultiple || paused || prefersReducedMotion()) return;
+    const timer = setInterval(() => {
+      setIndex((prev) => (prev + 1) % screens.length);
+    }, 3500);
+    return () => clearInterval(timer);
+  }, [hasMultiple, paused, screens.length]);
+
+  return (
+    <div
+      className="flex items-center gap-3"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+    >
+      <div className="w-[195px] sm:w-[225px] lg:w-[250px] shrink-0">
+        <PhoneFrame label={`${title} screens`}>
+          <div className="relative h-full w-full overflow-hidden">
+            <div
+              className="flex h-full w-full flex-col transition-transform duration-500 ease-out"
+              style={{ transform: `translateY(-${index * 100}%)` }}
+            >
+              {screens.map((src, i) => (
+                <div key={src} className="h-full w-full shrink-0">
+                  <Image
+                    src={src}
+                    alt={`${title} screen ${i + 1}`}
+                    width={360}
+                    height={760}
+                    className="h-full w-full object-cover"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </PhoneFrame>
+      </div>
+
+      {hasMultiple && (
+        <div
+          className="flex flex-col gap-2"
+          role="tablist"
+          aria-label={`${title} screen selector`}
+        >
+          {screens.map((src, i) => (
+            <button
+              key={src}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              aria-label={`Show ${title} screen ${i + 1}`}
+              onClick={() => setIndex(i)}
+              className={`w-2 rounded-full border border-ink transition-all duration-200 cursor-pointer ${
+                i === index ? "h-5 bg-accent" : "h-2 bg-bg hover:bg-surface"
+              }`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  );
 }
 
 export function SelectedWork() {
@@ -122,37 +194,20 @@ export function SelectedWork() {
             return (
               <article
                 key={project.slug}
-                className="w-[calc(100vw-var(--rail-width))] shrink-0 motion-reduce:snap-start"
+                className="w-full shrink-0 motion-reduce:snap-start"
               >
                 <div className="woven-container">
                   <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
-                    {/* Left: App Screenshots */}
-                    <div className="flex items-center justify-center gap-4 lg:col-span-5 lg:justify-start">
-                      <div className="w-[190px] sm:w-[225px] lg:w-[250px] shrink-0">
-                        <PhoneFrame label={`${project.title} screen`}>
-                          <Image
-                            src={project.cover}
-                            alt={`${project.title} mobile screen`}
-                            width={360}
-                            height={760}
-                            className="h-full w-full object-cover"
-                          />
-                        </PhoneFrame>
-                      </div>
-
-                      {project.screens.length > 1 && (
-                        <div className="hidden w-[165px] shrink-0 opacity-90 sm:block lg:w-[190px]">
-                          <PhoneFrame label={`${project.title} secondary screen`}>
-                            <Image
-                              src={project.screens[1]}
-                              alt={`${project.title} second mobile screen`}
-                              width={360}
-                              height={760}
-                              className="h-full w-full object-cover"
-                            />
-                          </PhoneFrame>
-                        </div>
-                      )}
+                    {/* Left: App Screenshots (vertical carousel when multiple) */}
+                    <div className="flex items-center justify-center lg:col-span-5 lg:justify-start">
+                      <ProjectScreenCarousel
+                        screens={
+                          project.screens.length > 0
+                            ? project.screens
+                            : [project.cover]
+                        }
+                        title={project.title}
+                      />
                     </div>
 
                     {/* Right: Name, Description, Platforms (with links), Technologies */}
@@ -246,27 +301,31 @@ export function SelectedWork() {
 
           {/* Conditional "Show more" slide when PROJECTS.length > 5 */}
           {hasMore && (
-            <div className="w-[calc(100vw-var(--rail-width))] shrink-0 motion-reduce:snap-start">
-              <div className="woven-container">
-                <div className="max-w-2xl border border-ink bg-surface p-8 md:p-12">
-                  <p className="font-label text-ink-soft">
+            <div className="w-[75%] sm:w-[30%] min-w-[280px] shrink-0 self-stretch motion-reduce:snap-start">
+              <Link
+                href="/work"
+                className="group flex h-full min-h-[380px] flex-col justify-between border-l-2 border-ink bg-accent p-8 text-[#1B2A4A] transition-colors duration-200 hover:bg-ink hover:text-bg"
+              >
+                <div>
+                  <p className="font-label opacity-80">
                     +{PROJECTS.length - MAX_FEATURED} more builds
                   </p>
-                  <h3 className="text-h2 mt-3 text-ink">
-                    Want to see the rest of the work?
+                  <h3 className="font-display mt-4 text-3xl leading-tight">
+                    Show more projects
                   </h3>
-                  <p className="mt-4 text-ink-soft">
-                    Browse the full archive of shipped apps, platforms, and
-                    case studies.
+                  <p className="mt-4 text-sm opacity-85">
+                    Open the full archive of shipped apps and platforms.
                   </p>
-                  <div className="mt-8">
-                    <Button href="/work">
-                      Show more projects
-                      <ArrowRight className="h-4 w-4" strokeWidth={1.5} />
-                    </Button>
-                  </div>
                 </div>
-              </div>
+
+                <div className="mt-8 inline-flex items-center gap-2 font-label underline decoration-2 underline-offset-4">
+                  <span>View archive</span>
+                  <ArrowRight
+                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                    strokeWidth={1.5}
+                  />
+                </div>
+              </Link>
             </div>
           )}
         </div>
