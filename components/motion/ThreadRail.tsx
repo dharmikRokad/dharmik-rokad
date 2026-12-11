@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import { loadGsap, prefersReducedMotion } from "@/lib/gsap";
+import { prefersReducedMotion } from "@/lib/gsap";
 import { StitchNode } from "@/components/ui/StitchNode";
 
 type StitchMarker = {
@@ -11,131 +11,162 @@ type StitchMarker = {
   reached: boolean;
 };
 
+const RAIL_TOP_PCT = 8;
+const RAIL_BOTTOM_PCT = 92;
+
 export function ThreadRail() {
   const pathname = usePathname();
   const railRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGLineElement>(null);
   const [markers, setMarkers] = useState<StitchMarker[]>([]);
-  const [reduced, setReduced] = useState(false);
 
   useEffect(() => {
     const isReduced = prefersReducedMotion();
+    let rafId = 0;
 
-    let cancelled = false;
-    let cleanupGsap: (() => void) | undefined;
-    let resizeObserver: ResizeObserver | undefined;
-    let mutationObserver: MutationObserver | undefined;
-
-    const setup = async () => {
-      setReduced(isReduced);
-      const railEl = railRef.current;
-      if (!railEl) return;
-
+    const updateRail = () => {
       const sections = Array.from(
         document.querySelectorAll<HTMLElement>("section[data-stitch]")
       );
+      if (sections.length === 0) {
+        setMarkers([]);
+        return;
+      }
 
-      const computeMarkers = () => {
-        const docHeight = Math.max(
-          document.documentElement.scrollHeight - window.innerHeight,
-          1
-        );
-        const totalHeight = Math.max(document.documentElement.scrollHeight, 1);
-
-        const nextMarkers: StitchMarker[] = sections.map((sec, idx) => {
-          const rect = sec.getBoundingClientRect();
-          const absTop = rect.top + window.scrollY;
-          const pct = Math.min(Math.max((absTop / totalHeight) * 100, 2), 97);
-          return {
-            id: sec.dataset.stitch || sec.id || `stitch-${idx}`,
-            topPercent: pct,
-            reached: isReduced
-              ? true
-              : absTop <= window.scrollY + window.innerHeight * 0.6 ||
-                docHeight <= 1,
-          };
-        });
-        setMarkers(nextMarkers);
-      };
-
-      computeMarkers();
+      const n = sections.length;
+      const nodePcts = sections.map((_, i) =>
+        n === 1
+          ? 50
+          : Math.round(
+              (RAIL_TOP_PCT + (i / (n - 1)) * (RAIL_BOTTOM_PCT - RAIL_TOP_PCT)) *
+                10
+            ) / 10
+      );
 
       if (isReduced) {
         if (pathRef.current) {
           pathRef.current.style.strokeDashoffset = "0";
         }
+        setMarkers(
+          sections.map((sec, i) => ({
+            id: sec.dataset.stitch || sec.id || `stitch-${i}`,
+            topPercent: nodePcts[i],
+            reached: true,
+          }))
+        );
         return;
       }
 
-      const { gsap, ScrollTrigger } = await loadGsap();
-      if (cancelled || !railEl.isConnected) return;
+      const scrollY = window.scrollY;
+      const vh = window.innerHeight;
+      const maxRawScroll = Math.max(
+        document.documentElement.scrollHeight - vh,
+        1
+      );
 
-      const ctx = gsap.context(() => {
-        if (pathRef.current) {
-          gsap.fromTo(
-            pathRef.current,
-            { strokeDashoffset: 1000 },
-            {
-              strokeDashoffset: 0,
-              ease: "none",
-              scrollTrigger: {
-                trigger: document.documentElement,
-                start: "top top",
-                end: "bottom bottom",
-                scrub: 0.3,
-              },
-            }
-          );
+      // Detect pinned #work section so the rail pauses while scrolling horizontally
+      const workEl = document.getElementById("work");
+      const pinSpacer =
+        workEl?.parentElement?.classList.contains("pin-spacer")
+          ? workEl.parentElement
+          : null;
+
+      const pinStart = pinSpacer
+        ? pinSpacer.getBoundingClientRect().top + scrollY
+        : workEl
+          ? workEl.getBoundingClientRect().top + scrollY
+          : Infinity;
+
+      const pinExtra =
+        pinSpacer && workEl
+          ? Math.max(0, pinSpacer.offsetHeight - workEl.offsetHeight)
+          : 0;
+
+      const toEffectiveY = (rawY: number) => {
+        if (pinExtra <= 0 || rawY <= pinStart) return rawY;
+        if (rawY <= pinStart + pinExtra) return pinStart;
+        return rawY - pinExtra;
+      };
+
+      const currentEffY = toEffectiveY(scrollY);
+      const maxEffY = Math.max(1, toEffectiveY(maxRawScroll));
+
+      // Compute monotonic effective trigger Y for each section
+      const triggerY = sections.map((sec, i) => {
+        if (i === 0) return 0;
+        if (i === n - 1) return maxEffY;
+        if (sec.id === "work" && pinSpacer) {
+          return Math.max(0, pinStart);
         }
-
-        sections.forEach((sec, idx) => {
-          const id = sec.dataset.stitch || sec.id || `stitch-${idx}`;
-          ScrollTrigger.create({
-            trigger: sec,
-            start: "top 60%",
-            onEnter: () => {
-              setMarkers((prev) =>
-                prev.map((m) => (m.id === id ? { ...m, reached: true } : m))
-              );
-            },
-            onLeaveBack: () => {
-              setMarkers((prev) =>
-                prev.map((m) => (m.id === id ? { ...m, reached: false } : m))
-              );
-            },
-          });
-        });
-      }, railEl);
-
-      cleanupGsap = () => ctx.revert();
-
-      resizeObserver = new ResizeObserver(() => {
-        computeMarkers();
-        ScrollTrigger.refresh();
+        const absTop = sec.getBoundingClientRect().top + scrollY;
+        return Math.max(0, toEffectiveY(absTop - vh * 0.55));
       });
-      resizeObserver.observe(document.body);
 
-      // Recompute when sections reorder (e.g. Audience toggle)
-      mutationObserver = new MutationObserver(() => {
-        computeMarkers();
-        ScrollTrigger.refresh();
-      });
-      const mainEl = document.querySelector("main");
-      if (mainEl) {
-        mutationObserver.observe(mainEl, { childList: true });
+      // Ensure strictly non-decreasing triggers
+      for (let i = 1; i < triggerY.length; i++) {
+        if (triggerY[i] < triggerY[i - 1]) {
+          triggerY[i] = triggerY[i - 1] + 1;
+        }
       }
+
+      // Piecewise linear thread percentage matching the equally spaced nodes
+      let threadPct = nodePcts[0];
+      if (currentEffY >= triggerY[n - 1]) {
+        threadPct = 100;
+      } else {
+        for (let i = 0; i < n - 1; i++) {
+          const startY = triggerY[i];
+          const endY = triggerY[i + 1];
+          if (currentEffY >= startY && currentEffY <= endY) {
+            const span = Math.max(1, endY - startY);
+            const localT = (currentEffY - startY) / span;
+            threadPct =
+              nodePcts[i] + localT * (nodePcts[i + 1] - nodePcts[i]);
+            break;
+          }
+        }
+      }
+
+      if (pathRef.current) {
+        const offset = 1000 - (Math.min(100, Math.max(0, threadPct)) / 100) * 1000;
+        pathRef.current.style.strokeDashoffset = offset.toFixed(1);
+      }
+
+      const nextMarkers: StitchMarker[] = sections.map((sec, i) => ({
+        id: sec.dataset.stitch || sec.id || `stitch-${i}`,
+        topPercent: nodePcts[i],
+        reached: currentEffY >= triggerY[i] - 2,
+      }));
+
+      setMarkers((prev) => {
+        if (
+          prev.length === nextMarkers.length &&
+          prev.every(
+            (m, i) =>
+              m.id === nextMarkers[i].id &&
+              m.topPercent === nextMarkers[i].topPercent &&
+              m.reached === nextMarkers[i].reached
+          )
+        ) {
+          return prev;
+        }
+        return nextMarkers;
+      });
     };
 
-    const rafId = requestAnimationFrame(() => {
-      void setup();
-    });
+    const scheduleUpdate = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateRail);
+    };
+
+    scheduleUpdate();
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate, { passive: true });
 
     return () => {
-      cancelled = true;
       cancelAnimationFrame(rafId);
-      cleanupGsap?.();
-      resizeObserver?.disconnect();
-      mutationObserver?.disconnect();
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
     };
   }, [pathname]);
 
@@ -148,7 +179,7 @@ export function ThreadRail() {
       {/* Subtle guide track */}
       <div className="absolute inset-y-0 left-1/2 w-px -translate-x-1/2 border-l border-dashed border-ink/20" />
 
-      {/* Continuous scrubbed SVG thread */}
+      {/* Continuous SVG thread */}
       <svg
         viewBox="0 0 4 1000"
         preserveAspectRatio="none"
@@ -164,11 +195,11 @@ export function ThreadRail() {
           stroke="var(--ink)"
           strokeWidth="1.75"
           strokeDasharray="1000"
-          strokeDashoffset={reduced ? "0" : "1000"}
+          strokeDashoffset="1000"
         />
       </svg>
 
-      {/* Shirt-button stitch nodes (hidden on mobile <768px) */}
+      {/* Equally spaced shirt-button stitch nodes (hidden on mobile <768px) */}
       <div className="hidden md:block">
         {markers.map((marker) => (
           <div

@@ -21,7 +21,7 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: "note-1",
     name: "Maulik Patel",
-    role: "Team Lead, Mobile",
+    role: "Mobile Team Lead",
     company: "Daydreamsoft LLP",
     quote:
       "He's the one key person on the team. Give him any task, no matter how hard or new, and he gets it done. He shares his knowledge freely, and helps everyone around him move forward.",
@@ -37,7 +37,7 @@ export const TESTIMONIALS: Testimonial[] = [
   {
     id: "note-3",
     name: "Rutu Hirapara",
-    role: "CEO",
+    role: "CTO",
     company: "Novicbase Pvt Ltd",
     quote:
       "Dharmik worked with us as a Flutter Developer, building and maintaining mobile apps, troubleshooting technical issues, and collaborating with the development team. He performed his duties with dedication, and a positive attitude, we appreciate his valuable contributions to the organization.",

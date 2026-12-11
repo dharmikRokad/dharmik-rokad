@@ -72,6 +72,11 @@ async function CaseStudyContent({ params }: CaseStudyPageProps) {
   const source = fs.readFileSync(mdxPath, "utf8");
 
   const nextProject = getNextProject(slug);
+  const platformSummary =
+    project.platformLinks?.map((l) => l.label).join(" / ") ?? "App";
+  const primaryStoreLink = project.platformLinks?.find((l) => l.url)?.url;
+  const nextPlatformSummary =
+    nextProject.platformLinks?.map((l) => l.label).join(" / ") ?? "App";
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -110,7 +115,7 @@ async function CaseStudyContent({ params }: CaseStudyPageProps) {
               <div className="flex flex-wrap items-center gap-3">
                 <Chip>Case {String(project.index).padStart(2, "0")}</Chip>
                 <span className="font-label text-ink-soft">
-                  {project.platform} · {project.year}
+                  {platformSummary} · {project.year}
                 </span>
               </div>
               <h1 className="text-display mt-5 text-ink">{project.title}</h1>
@@ -119,10 +124,10 @@ async function CaseStudyContent({ params }: CaseStudyPageProps) {
               </p>
             </div>
 
-            {project.storeUrl && (
+            {primaryStoreLink && (
               <div className="lg:col-span-4 lg:flex lg:justify-end">
                 <a
-                  href={project.storeUrl}
+                  href={primaryStoreLink}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex h-12 items-center gap-2 border border-ink bg-ink px-6 font-label text-bg transition-colors duration-200 hover:bg-accent hover:text-[#1B2A4A]"
@@ -179,7 +184,7 @@ async function CaseStudyContent({ params }: CaseStudyPageProps) {
               </Link>
             </div>
             <span className="font-label text-ink-soft">
-              {String(nextProject.index).padStart(2, "0")} · {nextProject.platform}
+              {String(nextProject.index).padStart(2, "0")} · {nextPlatformSummary}
             </span>
           </div>
         </article>

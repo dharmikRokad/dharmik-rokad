@@ -19,14 +19,17 @@ export function CountUp({
   const triggeredRef = useRef(false);
 
   useEffect(() => {
-    if (prefersReducedMotion()) {
-      return;
-    }
+    if (prefersReducedMotion() || triggeredRef.current) return;
 
     const el = elRef.current;
     if (!el) return;
 
-    const rafId = requestAnimationFrame(() => setDisplay(0));
+    // If user is already past this section (e.g. reload mid-page), keep target
+    const rect = el.getBoundingClientRect();
+    if (rect.bottom < 0) {
+      triggeredRef.current = true;
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -35,6 +38,7 @@ export function CountUp({
         triggeredRef.current = true;
         observer.disconnect();
 
+        setDisplay(0);
         void (async () => {
           const { gsap } = await loadGsap();
           const counter = { val: 0 };
@@ -48,14 +52,11 @@ export function CountUp({
           });
         })();
       },
-      { threshold: 0.6 }
+      { threshold: 0.25 }
     );
 
     observer.observe(el);
-    return () => {
-      cancelAnimationFrame(rafId);
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, [target, duration]);
 
   return (
